@@ -210,18 +210,11 @@ async function upload(fileId, p) {
   const json = await new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     p.xhr = xhr;
-    let last = -1;
+    
     xhr.open("POST", SCRIPT_URL);
     xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
     xhr.timeout = 180000;
-    xhr.upload.onprogress = (e) => {
-      if (!e.lengthComputable) return;
-      const pct = Math.floor((e.loaded * 100) / e.total);
-      if (pct !== last) {
-        last = pct;
-        setUpload(fileId, { progress: e.loaded / e.total });
-      }
-    };
+    
     xhr.onload = () => {
       try {
         resolve(JSON.parse(xhr.responseText));
