@@ -210,11 +210,9 @@ async function upload(fileId, p) {
   const json = await new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     p.xhr = xhr;
-    
     xhr.open("POST", SCRIPT_URL);
     xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
     xhr.timeout = 180000;
-    
     xhr.onload = () => {
       try {
         resolve(JSON.parse(xhr.responseText));
