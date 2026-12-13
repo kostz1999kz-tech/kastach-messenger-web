@@ -535,7 +535,14 @@ export class Conversation {
       next.set(key, old && old.sig === sig ? old : { sig, node: make() });
     });
     // убираем лишнее и расставляем узлы по порядку
-    for (const [key, v] of this.cache) if (!next.has(key)) v.node.remove();
+    // убираем старые и лишние узлы
+for (const [key, v] of this.cache) {
+  const newEntry = next.get(key);
+
+  if (!newEntry || newEntry.node !== v.node) {
+    v.node.remove();
+  }
+}
     let i = 0;
     for (const { node } of next.values()) {
       if (container.children[i] !== node) container.insertBefore(node, container.children[i] || null);
