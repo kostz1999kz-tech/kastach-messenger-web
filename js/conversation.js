@@ -274,22 +274,42 @@ export class Conversation {
   }
 
   async sendText() {
+    if (this.sendingText) return;
+
     const text = this.input.value.trim();
     if (!text) return;
+
+    this.sendingText = true;
+
     this.input.value = "";
     this.autosize();
     this.stick = true;
+
     try {
-      if (this.kind === "direct") await chats.sendMessage(this.myUid, this.otherUid, text.slice(0, 4000));
-      else {
+      if (this.kind === "direct") {
+        await chats.sendMessage(
+          this.myUid,
+          this.otherUid,
+          text.slice(0, 4000)
+        );
+      } else {
         if (!this.group) return;
-        await groups.sendMessage(this.id, this.myUid, this.ctx.me()?.displayName || "", this.group.members, text.slice(0, 4000));
+
+       await groups.sendMessage(
+          this.id,
+          this.myUid,
+          this.ctx.me()?.displayName || "",
+          this.group.members,
+          text.slice(0, 4000)
+        );
       }
-    } catch (e) {
-      toast(errMsg(e));
-    }
+  } catch (e) {
+    toast(errMsg(e));
+  } finally {
+    this.sendingText = false;
     this.input.focus();
   }
+}
 
   fileTarget() {
     if (this.kind === "direct") return { kind: "direct", myUid: this.myUid, otherUid: this.otherUid };
